@@ -262,6 +262,46 @@
       <button class="x" data-close aria-label="Close">×</button>
       <div id="payBody"></div>
     </dialog>
+    <noscript
+      ><p class="verdict">This page needs JavaScript. Allow scripts for this site, then reload.</p></noscript
+    >
+    <script>
+      // Plain script, so it can report when the app itself never arrives.
+      (function () {
+        var problems = [];
+        addEventListener(
+          'error',
+          function (e) {
+            problems.push(
+              e.message ||
+                'could not load ' + ((e.target && (e.target.src || e.target.href)) || '').split('/').pop(),
+            );
+          },
+          true,
+        );
+        setTimeout(function () {
+          if (window.sfs) return;
+          var files = performance.getEntriesByType('resource').map(function (r) {
+            return (
+              r.name.split('/').pop() + (r.responseStatus >= 400 ? ' (error ' + r.responseStatus + ')' : '')
+            );
+          });
+          var v = document.getElementById('verdict');
+          v.innerHTML =
+            "<b>The app didn't start.</b> Reload the page. If that doesn't help, an extension or a security setting may be blocking it.<br><small></small>";
+          v.querySelector('small').textContent =
+            'What went wrong: ' +
+            (problems.join('; ') || 'the code did not arrive') +
+            '. Loaded: ' +
+            files
+              .filter(function (f) {
+                return /\.js/.test(f);
+              })
+              .join(', ');
+          document.getElementById('play').textContent = 'Not ready';
+        }, 12000);
+      })();
+    </script>
     <script type="module" src="js/app.js"></script>
   </body>
 </html>

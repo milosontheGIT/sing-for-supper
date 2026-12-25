@@ -6,6 +6,7 @@ import { draw, makePuppet, drawnFace } from './stage.js';
 import { admit, emptyChoir, RULES } from './choir.js';
 import { CARE_PER_DAY, FEES, GIFTS, split, daysText, rm, parseAmount, MIN_GIFT, MAX_GIFT } from './money.js';
 import { encodeCard, decodeCard } from './share.js';
+import { bytes, json, within } from './load.js';
 const $ = (id) => document.getElementById(id),
   esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const url = (p) => new URL('../' + p, import.meta.url).href,
@@ -95,12 +96,18 @@ let partner = PETS[0],
   playing = null,
   job = 0;
 const image = (src) =>
-  new Promise((ok, no) => {
-    const i = new Image();
-    i.onload = () => ok(i);
-    i.onerror = () => no(new Error('image'));
-    i.src = src;
-  });
+  within(
+    20000,
+    'The photo',
+    new Promise((ok, no) => {
+      const i = new Image();
+      i.onload = () => ok(i);
+      i.onerror = () => no(new Error('The photo was blocked'));
+      i.src = src;
+    }),
+  );
+const why = (e) =>
+  `<br><small>What went wrong: ${esc(String(e?.message || e).replace(/^(Error: )+/, ''))}.</small>`;
 const audioContext = () => (actx ||= new (window.AudioContext || window.webkitAudioContext)());
 
 async function decode(blob) {
@@ -152,11 +159,20 @@ async function hear(source, keepName) {
     unlocked = false;
     await remix();
   } catch (e) {
-    if (id === ear) {
-      hearing = false;
-      $('verdict').innerHTML = "<b>That didn't load.</b> Check your connection and try again.";
-      await remix();
-    }
+    if (id !== ear) return;
+    // The check may be missing, but the song only needs the sound itself.
+    const voice = await run('voice', source).catch(() => null);
+    if (id !== ear) return;
+    hearing = false;
+    if (voice) {
+      Object.assign(me, { voice, result: null });
+      if (!me.img || me.drawn) useDrawn();
+      if (!keepName && !me.named) setName('My pet');
+      unlocked = false;
+      $('verdict').innerHTML =
+        "<b>The cat and dog check didn't load.</b> You can still sing, but Choir Night needs it." + why(e);
+    } else $('verdict').innerHTML = "<b>That didn't load.</b> Check your connection and try again." + why(e);
+    await remix();
   }
 }
 const setName = (n) => {
@@ -202,20 +218,26 @@ function face() {
   c.stroke();
   paint();
 }
+let picking;
 async function loadSample(k) {
   const s = SAMPLES[k];
-  const id = ear;
-  const [img, wav] = await Promise.all([
-    image(url(`img/${k}.jpg`)),
-    fetch(url(`samples/${k}.wav`)).then((r) => r.arrayBuffer()),
-  ]);
-  if (id !== ear) return;
-  Object.assign(me, { img, src: img, drawn: false, mouth: [...s.mouth], named: false, zoom: 1, own: false });
-  $('zoom').value = 100;
-  $('mouthSize').value = s.mouth[2] * 100;
+  const id = ear,
+    pick = (picking = {}),
+    wav = bytes(url(`samples/${k}.bin`));
+  Object.assign(me, { species: s.species, named: false, own: false });
   setName(s.name);
-  face();
-  await hear(wavData(wav), true);
+  if (!me.img) useDrawn(); // so there is a singer on stage while the photo loads
+  image(url(`img/${k}.jpg`))
+    .then((img) => {
+      if (pick !== picking || me.own) return;
+      Object.assign(me, { img, src: img, drawn: false, mouth: [...s.mouth], zoom: 1 });
+      $('zoom').value = 100;
+      $('mouthSize').value = s.mouth[2] * 100;
+      face();
+    })
+    .catch(() => pick === picking && !me.own && useDrawn());
+  const sound = wavData(await wav);
+  if (id === ear && pick === picking) await hear(sound, true);
 }
 function wavData(buf) {
   const d = new Int16Array(buf, 44, (buf.byteLength - 44) >> 1);
@@ -292,7 +314,8 @@ document.querySelectorAll('[data-sample]').forEach(
     (b.onclick = () => {
       job++;
       loadSample(b.dataset.sample).catch(
-        () => ($('verdict').textContent = "That didn't load. Check your connection and try again."),
+        (e) =>
+          ($('verdict').innerHTML = "<b>That didn't load.</b> Check your connection and try again." + why(e)),
       );
     }),
 );
@@ -362,11 +385,15 @@ async function ready(p) {
   if (p.voice) return p;
   if (!p.loading)
     p.loading = (async () => {
-      const [img, wav] = await Promise.all([
-        p.photo ? image(p.photo) : image(url(`img/${p.id}.jpg`)),
-        p.pcm ? null : fetch(url(`samples/${p.id}.wav`)).then((r) => r.arrayBuffer()),
-      ]);
-      p.puppet = makePuppet(img, p.mouth);
+      const drawn = drawnFace(p.species);
+      p.puppet ||= makePuppet(drawn.canvas, drawn.mouth);
+      image(p.photo || url(`img/${p.id}.jpg`))
+        .then((img) => {
+          p.puppet = makePuppet(img, p.mouth);
+          paint();
+        })
+        .catch(() => {});
+      const wav = p.pcm ? null : await bytes(url(`samples/${p.id}.bin`));
       p.voice = await run(
         'voice',
         p.pcm ? { audio: Float32Array.from(p.pcm, (v) => v / 32768), rate: p.rate } : wavData(wav),
@@ -465,7 +492,8 @@ async function remix() {
     if (id !== job) return;
     paint(-1);
     if (!me.voice || hearing) return; // hear() mixes again when it is done
-    const band = await loadBand(s, chooseKey(s, me.voice, p.voice).key),
+    let alone; // without the band, the pets can still sing
+    const band = await loadBand(s, chooseKey(s, me.voice, p.voice).key).catch((e) => void (alone = e)),
       m = await run('render', { song: s, a: me.voice, b: p.voice, band });
     if (id !== job) return;
     mix = m;
@@ -474,11 +502,12 @@ async function remix() {
     $('showNote').textContent = open()
       ? ''
       : `First ${Math.round(m.plan.taster)} of ${Math.round(m.plan.seconds)} seconds are free.`;
+    if (alone) $('showNote').innerHTML += ` The band didn't load, so the pets sing alone.${why(alone)}`;
     setBusy(false);
     paint(-1);
-  } catch {
+  } catch (e) {
     if (id === job) {
-      $('showNote').textContent = "The song didn't load. Check your connection, then pick it again.";
+      $('showNote').innerHTML = "The song didn't load. Check your connection, then pick it again." + why(e);
       $('play').textContent = 'Not ready';
     }
   }
@@ -987,8 +1016,7 @@ function view() {
   scrollTo(0, 0);
 }
 addEventListener('hashchange', () => (location.hash.includes('c=1') ? location.reload() : view()));
-fetch(url('credits.json'))
-  .then((r) => r.json())
+json(url('credits.json'))
   .then((c) => {
     $('credits').innerHTML =
       '<tr><th>Pet</th><th>Photo</th><th>Voice</th></tr>' +
@@ -1015,8 +1043,13 @@ const card = decodeCard(location.hash);
     $('lede').textContent =
       'That link was cut short, so we could not open the song. Here is Biscuit instead. You can still record your own pet.';
   await loadSample('biscuit');
-})().catch(() => {
-  $('verdict').innerHTML = "<b>Biscuit didn't load.</b> Check your connection and reload the page.";
+})().catch((e) => {
+  $('verdict').innerHTML =
+    "<b>Biscuit's sound didn't load.</b> You can still record your own pet, or reload the page." + why(e);
+  $('play').textContent = 'Not ready';
+  ready(partner)
+    .catch(() => {})
+    .then(() => paint());
 });
 window.sfs = {
   frame: (t) => paint(t),

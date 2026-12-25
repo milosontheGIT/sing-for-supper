@@ -7,6 +7,6 @@
   "scripts": {
     "start": "node tools/serve.mjs",
     "test": "node --test test/*.test.js",
-    "deploy": "git subtree split --prefix public -b gh-pages"
+    "deploy": "node tools/deploy.mjs"
   }
 }

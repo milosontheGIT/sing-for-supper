@@ -28,7 +28,8 @@ npm test       # 15 tests
 | `fingerprint.js`, `choir.js` | Spot repeat recordings and apply the sponsor's rules |
 | `money.js` | Every fee, price and cost-of-care number |
 | `share.js` | Packs a song into a link, so nothing is stored on a server |
-| `engine.js`, `worker.js`, `app.js` | Run the heavy work off the main thread, and the screens |
+| `engine.js`, `worker.js`, `work.js`, `app.js` | Run the heavy work off the main thread, and the screens |
+| `load.js` | Fetches files with a time limit and a retry, and names any that never arrive |
 
 Shelters can add `embed.js` to their own listing page. See `public/listing-demo.html`.
 

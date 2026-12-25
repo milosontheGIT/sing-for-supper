@@ -72,7 +72,7 @@ test('a share link carries a singable voice', () => {
     assert.equal(decodeCard(bad), null);
 });
 const wav = (n) => {
-  const b = fs.readFileSync(new URL(`../public/samples/${n}.wav`, import.meta.url)),
+  const b = fs.readFileSync(new URL(`../public/samples/${n}.bin`, import.meta.url)),
     v = new Int16Array(b.buffer.slice(b.byteOffset + 44, b.byteOffset + b.length));
   return resample(
     Float32Array.from(v, (q) => q / 32768),
