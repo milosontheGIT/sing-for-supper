@@ -1,0 +1,122 @@
+[
+ {
+  "pet": "Kopi",
+  "photo": {
+   "title": "goliath",
+   "author": "Alan O'Donovan",
+   "url": "https://www.flickr.com/photos/103033299@N08/20163775150",
+   "license": "CC BY 2.0"
+  },
+  "sound": {
+   "title": "Cat Meowing.mp3",
+   "author": "thearxx08",
+   "url": "https://freesound.org/s/333916/",
+   "license": "CC0 1.0"
+  }
+ },
+ {
+  "pet": "Teh",
+  "photo": {
+   "title": "\"Sweet Face...\"",
+   "author": "Chrismatos \u266590% OFF, sorry",
+   "url": "https://www.flickr.com/photos/chrismatos/12570366253",
+   "license": "CC BY 2.0"
+  },
+  "sound": {
+   "title": "gata1.mp3",
+   "author": "essgglobal2016",
+   "url": "https://freesound.org/s/333779/",
+   "license": "CC0 1.0"
+  }
+ },
+ {
+  "pet": "Roti",
+  "photo": {
+   "title": "cat face on",
+   "author": "Screaming Bertha",
+   "url": "https://www.flickr.com/photos/46785529@N00/422908475",
+   "license": "CC BY 2.0"
+  },
+  "sound": {
+   "title": "Cat_Meowing.wav",
+   "author": "ken788",
+   "url": "https://freesound.org/s/386737/",
+   "license": "CC0 1.0"
+  }
+ },
+ {
+  "pet": "Satay",
+  "photo": {
+   "title": "20131128-DogDayThanksgiving-IMG_0368",
+   "author": "ocean yamaha",
+   "url": "https://www.flickr.com/photos/oceanyamaha/11111307446",
+   "license": "CC BY 2.0"
+  },
+  "sound": {
+   "title": "basset_hound-howl.mp3",
+   "author": "mpfeiffer",
+   "url": "https://freesound.org/s/115423/",
+   "license": "CC0 1.0"
+  }
+ },
+ {
+  "pet": "Bintik",
+  "photo": {
+   "title": "blind dog",
+   "author": "Francesco Gasparetti",
+   "url": "https://www.flickr.com/photos/gaspa/435073555",
+   "license": "CC BY 2.0"
+  },
+  "sound": {
+   "title": "dog howling.wav",
+   "author": "simcotter",
+   "url": "https://freesound.org/s/115357/",
+   "license": "CC0 1.0"
+  }
+ },
+ {
+  "pet": "Kaya",
+  "photo": {
+   "title": "Nut delle Caserosse",
+   "author": "fugzu",
+   "url": "https://www.flickr.com/photos/70253321@N00/13795515365",
+   "license": "CC BY 2.0"
+  },
+  "sound": {
+   "title": "Dog Shih Tzu Bark Single 06.wav",
+   "author": "Glitchedtones",
+   "url": "https://freesound.org/s/372527/",
+   "license": "CC0 1.0"
+  }
+ },
+ {
+  "pet": "Biscuit",
+  "photo": {
+   "title": "5 months!",
+   "author": "Maria  Ruch",
+   "url": "https://www.flickr.com/photos/brisadamadrugada/5668753693",
+   "license": "CC BY 2.0"
+  },
+  "sound": {
+   "title": "Cat meowing x5",
+   "author": "peridactyloptrix",
+   "url": "https://freesound.org/s/214759/",
+   "license": "CC0 1.0"
+  }
+ },
+ {
+  "pet": "Pepper",
+  "photo": {
+   "title": "My Pearl Girl",
+   "author": "Frank Boston",
+   "url": "https://www.flickr.com/photos/fixersphotos/7348226116",
+   "license": "CC BY 2.0"
+  },
+  "sound": {
+   "title": "Golden_Retriever.mp3",
+   "author": "RafaStone",
+   "url": "https://freesound.org/s/264332/",
+   "license": "CC0 1.0"
+  }
+ }
+]
