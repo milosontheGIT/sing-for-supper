@@ -497,11 +497,28 @@ function buffer(ctx, upTo) {
   }
   return b;
 }
+/** Firefox waits forever, without an error, when it can't reach the speakers. */
+const wake = (ctx) =>
+  Promise.race([
+    ctx.resume().then(
+      () => true,
+      () => false,
+    ),
+    new Promise((done) => setTimeout(() => done(false), 3000)),
+  ]);
 async function play(record) {
   if (playing) return stop();
   if (!mix) return;
-  const ctx = audioContext();
-  await ctx.resume();
+  const ctx = audioContext(),
+    m = mix;
+  if (!(await wake(ctx))) {
+    actx = null; // start afresh on the next press
+    ctx.close().catch(() => {});
+    $('showNote').textContent =
+      "Your browser isn't playing sound. Check your speakers or headphones, then restart the browser and try again.";
+    return null;
+  }
+  if (playing || mix !== m) return false; // pressed twice, or another song was picked meanwhile
   const end = open() ? mix.plan.seconds : mix.plan.taster,
     src = ctx.createBufferSource();
   src.buffer = buffer(ctx, end);
@@ -689,6 +706,7 @@ $('video').onclick = async () => {
   await over;
   $('video').disabled = false;
   if (!whole) {
+    if (whole === null) return;
     $('showNote').textContent = 'Stopped, so the video was not saved.';
     return;
   }
