@@ -38,7 +38,9 @@
                     >Choose a video or sound<input type="file" id="file" accept="audio/*,video/*" hidden
                   /></label>
                 </div>
-                <p class="note">Any sound they make on their own will do. Please don't startle them for a song.</p>
+                <p class="note">
+                  Any sound they make on their own will do. Please don't startle them for a song.
+                </p>
                 <p class="note">
                   No pet nearby? Try <button class="btn line" data-sample="biscuit">Biscuit the cat</button>
                   <button class="btn line" data-sample="pepper">Pepper the dog</button>
@@ -204,10 +206,13 @@
             <h2>Tuning</h2>
             <p>
               A meow slides up and down, so speeding it up or slowing it down still sounds out of tune. We
-              follow the pitch of each vibration and rebuild the sound note by note. On unseen recordings,
-              the typical note landed within 4 cents of its target. A semitone is 100 cents.
+              move each vibration onto the note, but keep much of the slide. Our first version held every note
+              flat. It was perfectly in tune and no longer sounded like a cat.
             </p>
-            <p>Most barks have no clear pitch. Those dogs bark the tune in rhythm instead.</p>
+            <p>
+              On unseen recordings, singers are now in tune 84% of the time. Changing the speed alone manages
+              60%. Most barks have no clear pitch, so those dogs bark the tune in rhythm.
+            </p>
           </section>
           <section>
             <h2>Money</h2>
@@ -231,6 +236,14 @@
               under open licences.
             </p>
             <div class="scroll"><table class="sum" id="credits"></table></div>
+            <p>
+              The band is real: ukulele by Mateusz Dąbrowski (<a href="https://github.com/freepats/ukulele1"
+                >FreePats</a
+              >), double bass and drums by <a href="https://github.com/sfzinstruments">Karoryfer Samples</a>,
+              and strings, harp, piano, winds and bells by
+              <a href="https://github.com/sgossner/VSCO-2-CE">Versilian Studios</a>. All three gave their
+              recordings to the public domain.
+            </p>
             <p>
               Listening model built on
               <a href="https://github.com/tensorflow/models/tree/master/research/audioset/yamnet">YAMNet</a>

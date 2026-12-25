@@ -1,4 +1,5 @@
-"""Tuning test: the app code sings three notes with every unseen pet clip it accepts; a separate meter checks the pitch."""
+"""Tuning test: the app code sings three notes with every unseen pet clip it accepts; a separate meter checks the pitch,
+and the listening model says whether each sung note still sounds like the same animal."""
 
 import pandas as pd, numpy as np, json, subprocess, os, sys, shutil
 from concurrent.futures import ProcessPoolExecutor
@@ -60,7 +61,7 @@ if __name__ == "__main__":
         if r["role"] != "lead":
             continue
         for n in r["notes"]:
-            for k in ("tuned", "naive"):
+            for k in ("tuned", "flat", "naive"):
                 m = meter(f"{T}/out/{r['d']}/{n['id']}_{k}.f32", n["hz"])
                 if m:
                     rows.append(
@@ -71,10 +72,12 @@ if __name__ == "__main__":
                             np.median(np.abs(m)),
                             np.mean(np.abs(m) <= 50),
                             len(m),
+                            n["same"][k],
+                            r["own"],
                         )
                     )
     json.dump(R, open(D + "tune_index.json", "w"))
-    q = pd.DataFrame(rows, columns=["f", "y", "k", "med", "in50", "n"])
+    q = pd.DataFrame(rows, columns=["f", "y", "k", "med", "in50", "n", "same", "own"])
     q.to_csv(D + "tune.csv", index=False)
     print(
         q.groupby(["y", "k"]).agg(
@@ -89,4 +92,5 @@ if __name__ == "__main__":
         .agg(["median", "mean"])
     )
     print(c)
+    print(q.groupby(["y", "k"])[["same", "own"]].mean().round(3))
     print("notes over 25 cents", q.groupby("k").med.apply(lambda v: (v > 25).mean()))

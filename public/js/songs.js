@@ -1,11 +1,14 @@
 // Public-domain tunes. Notes are scale degrees: "5," is below the tonic, "1'" above it. ":2" lasts two beats.
 // `turns` says who sings each phrase: A = your pet, B = the shelter pet, both = together.
+// `lead` is the band's introduction in beats, and `tail` the last chord ringing out, in seconds.
 export const SONGS = [
   {
     id: 'birthday',
     title: 'Happy Birthday',
     when: 'Birthdays and gotcha days',
-    bpm: 116,
+    bpm: 112,
+    lead: 5,
+    tail: 2.6,
     meter: 3,
     pickup: 1,
     chords: 'I:3 V:3 V:3 I:3 I:3 IV:3 I:2 V:1 I:3',
@@ -21,7 +24,9 @@ export const SONGS = [
     id: 'twinkle',
     title: 'Twinkle Twinkle Little Star',
     when: 'Any day',
-    bpm: 126,
+    bpm: 108,
+    lead: 4,
+    tail: 2.8,
     meter: 4,
     pickup: 0,
     chords: 'I:4 IV:2 I:2 IV:2 I:2 V:2 I:2 I:2 IV:2 I:2 V:2 I:2 IV:2 I:2 V:2 I:4 IV:2 I:2 IV:2 I:2 V:2 I:2',
@@ -39,7 +44,9 @@ export const SONGS = [
     id: 'jingle',
     title: 'Jingle Bells',
     when: 'December',
-    bpm: 168,
+    bpm: 156,
+    lead: 8,
+    tail: 2.4,
     meter: 4,
     pickup: 0,
     chords: 'I:16 IV:4 I:4 II:4 V:4 I:16 IV:4 I:4 V:4 I:4',
@@ -55,7 +62,9 @@ export const SONGS = [
     id: 'jasmine',
     title: 'Mo Li Hua (Jasmine Flower)',
     when: 'Lunar New Year',
-    bpm: 92,
+    bpm: 84,
+    lead: 4,
+    tail: 3,
     meter: 4,
     pickup: 0,
     chords: 'I:8 I:8 I:4 IV:2 I:2 I:4 I:4 V:4 I:4 V:4 V:2 IV:2 V:4 I:4',
@@ -74,7 +83,9 @@ export const SONGS = [
     id: 'joy',
     title: 'Ode to Joy',
     when: 'Adoption days',
-    bpm: 132,
+    bpm: 120,
+    lead: 8,
+    tail: 2.6,
     meter: 4,
     pickup: 0,
     chords: 'I:4 V:4 I:4 V:4 I:4 V:4 I:4 V:2 I:2',
@@ -85,7 +96,9 @@ export const SONGS = [
     id: 'lang',
     title: 'Auld Lang Syne',
     when: 'New Year',
-    bpm: 100,
+    bpm: 92,
+    lead: 3,
+    tail: 3,
     meter: 4,
     pickup: 1,
     chords: 'I:4 V:4 I:4 IV:4 I:4 V:4 IV:2 V:2 I:4',
@@ -129,3 +142,6 @@ export const parseChords = (song) => {
   });
 };
 export const CHORDS = { I: [0, 4, 7], IV: [5, 9, 12], V: [7, 11, 14], II: [2, 6, 9] };
+
+/** The band was recorded in three keys, four semitones apart, so no singer moves far. Semitones from C. */
+export const KEYS = [-4, 0, 4];

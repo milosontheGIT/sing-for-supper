@@ -2,7 +2,7 @@ import { Net } from './net.js';
 import { listen } from './listen.js';
 import { render } from './mix.js';
 import { fingerprint } from './fingerprint.js';
-import { highpass, resample, voicesFrom } from './voice.js';
+import { highpass, resample, voicesFrom, withTakes } from './voice.js';
 let net;
 export async function handle({ kind, ...m }) {
   if (kind === 'listen') {
@@ -18,8 +18,8 @@ export async function handle({ kind, ...m }) {
       );
     return r;
   }
-  if (kind === 'voice') return voicesFrom(m.audio, m.rate)[0] || null;
-  if (kind === 'render') return render(m.song, m.a, m.b);
+  if (kind === 'voice') return withTakes(voicesFrom(m.audio, m.rate));
+  if (kind === 'render') return render(m.song, m.a, m.b, m.band);
 }
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope)
   self.onmessage = async (e) => {

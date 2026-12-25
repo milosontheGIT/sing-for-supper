@@ -11,7 +11,7 @@ Node 20 or newer. There is nothing to install.
 
 ```
 npm start      # http://localhost:8080
-npm test       # 12 tests
+npm test       # 15 tests
 ```
 
 `public/` is the whole app: static files, no server and no outside requests. To publish it on GitHub Pages, run `npm run deploy`, push the `gh-pages` branch and choose that branch under Settings, Pages.
@@ -23,6 +23,7 @@ npm test       # 12 tests
 | `gate.js`, `net.js` | Turn sound into a spectrogram and run the cat/dog check (YAMNet body, our last layer, 3.3 MB) |
 | `listen.js` | Joins the two into one verdict and a singing voice |
 | `songs.js`, `mix.js` | Six tunes, the two-part harmony and the mix |
+| `band.js` | Loads the recorded band in the key that suits both singers |
 | `stage.js` | Draws the singing photos and the filling bowl |
 | `fingerprint.js`, `choir.js` | Spot repeat recordings and apply the sponsor's rules |
 | `money.js` | Every fee, price and cost-of-care number |
@@ -38,6 +39,8 @@ Python 3.11 with `numpy pandas scikit-learn scipy soundfile onnx onnxruntime`. R
 2. Download the clips to `data/wav/dev` and `data/wav/eval`, and YAMNet to `data/yamnet.onnx`. Then `python training/make_windows.py`.
 3. `python training/train_and_pack.py` writes `public/model/`.
 4. `python training/test_tuning.py` and `python training/test_fingerprints.py` measure the tuning and the repeat check.
+
+The band in `public/band/` is played from public-domain recordings of real instruments. To change an arrangement, edit `training/band/arrangements.mjs`, run it, then `SAMPLES=<folder with the four sample libraries> BAND_OUT=<folder> python training/band/band.py`, copy the MP3s to `public/band/` and run `node training/band/starts.mjs <folder>`.
 
 To skip the downloads, point step 3 at the Kaggle dataset: `python training/train_and_pack.py <dataset folder> data/yamnet.onnx public/model`. That rebuilds the shipped model exactly. To teach it new sounds, add rows to `clips.csv` and repeat steps 2 and 3.
 

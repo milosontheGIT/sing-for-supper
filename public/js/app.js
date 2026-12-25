@@ -1,6 +1,7 @@
 import { run } from './engine.js';
 import { SONGS } from './songs.js';
-import { RANGE, RATE } from './mix.js';
+import { RANGE, RATE, chooseKey } from './mix.js';
+import { loadBand } from './band.js';
 import { draw, makePuppet, drawnFace } from './stage.js';
 import { admit, emptyChoir, RULES } from './choir.js';
 import { CARE_PER_DAY, FEES, GIFTS, split, daysText, rm, parseAmount, MIN_GIFT, MAX_GIFT } from './money.js';
@@ -55,7 +56,7 @@ const PETS = [
     name: 'Bintik',
     species: 'dog',
     mouth: [0.521, 0.898, 0.219],
-    bio: 'Eleven years old and blind in one eye. Sings low.',
+    bio: 'Eleven years old and blind in one eye. Has a lot to say about dinner.',
   },
   {
     id: 'roti',
@@ -69,7 +70,7 @@ const PETS = [
     name: 'Kaya',
     species: 'dog',
     mouth: [0.533, 0.796, 0.175],
-    bio: 'One year old. Barks in time, so Kaya plays the drums.',
+    bio: 'One year old. Small dog, very high notes.',
   },
 ];
 const SAMPLES = {
@@ -128,14 +129,19 @@ const DESCRIBE = {
     `<b>We're not sure that was a cat or dog.</b> ${r.voice ? "If it was, carry on. We'll sing with it." : 'Try again closer to your pet.'}`,
   silent: () => "<b>We couldn't hear anything.</b> Move closer and try again. A toy or a treat often helps.",
 };
+let ear = 0,
+  hearing = false; // picking a song or partner meanwhile must not cancel the listening
 async function hear(source, keepName) {
-  const id = ++job;
+  const id = ++ear;
+  hearing = true;
+  job++;
   stop();
   $('verdict').innerHTML = 'Listening…';
   setBusy(true);
   try {
     const r = await run('listen', source);
-    if (id !== job) return;
+    if (id !== ear) return;
+    hearing = false;
     $('verdict').innerHTML = DESCRIBE[r.verdict](r);
     if (!r.voice) return remix();
     me.voice = r.voice;
@@ -146,7 +152,8 @@ async function hear(source, keepName) {
     unlocked = false;
     await remix();
   } catch (e) {
-    if (id === job) {
+    if (id === ear) {
+      hearing = false;
       $('verdict').innerHTML = "<b>That didn't load.</b> Check your connection and try again.";
       await remix();
     }
@@ -197,12 +204,12 @@ function face() {
 }
 async function loadSample(k) {
   const s = SAMPLES[k];
-  const id = job;
+  const id = ear;
   const [img, wav] = await Promise.all([
     image(url(`img/${k}.jpg`)),
     fetch(url(`samples/${k}.wav`)).then((r) => r.arrayBuffer()),
   ]);
-  if (id !== job) return;
+  if (id !== ear) return;
   Object.assign(me, { img, src: img, drawn: false, mouth: [...s.mouth], named: false, zoom: 1, own: false });
   $('zoom').value = 100;
   $('mouthSize').value = s.mouth[2] * 100;
@@ -457,8 +464,9 @@ async function remix() {
     await ready(p);
     if (id !== job) return;
     paint(-1);
-    if (!me.voice) return;
-    const m = await run('render', { song: s, a: me.voice, b: p.voice });
+    if (!me.voice || hearing) return; // hear() mixes again when it is done
+    const band = await loadBand(s, chooseKey(s, me.voice, p.voice).key),
+      m = await run('render', { song: s, a: me.voice, b: p.voice, band });
     if (id !== job) return;
     mix = m;
     $('songNote').textContent =
@@ -734,6 +742,7 @@ $('link').onclick = async () => {
   }
 };
 async function openCard(d) {
+  ear++;
   const id = ++job,
     img = d.photo
       ? await image(URL.createObjectURL(new Blob([d.photo], { type: 'image/jpeg' }))).catch(() => null)
