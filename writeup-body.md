@@ -1,7 +1,7 @@
 - **Live app:** https://milosonthegit.github.io/sing-for-supper/
 - **Code:** https://github.com/milosontheGIT/sing-for-supper
 - **Notebook:** https://www.kaggle.com/code/mil0oo/sing-for-supper-the-data-science
-- **Video:** [YOUTUBE LINK]
+- **Video:** https://youtu.be/bbyNsGgz_fo
 
 ## The idea
 
