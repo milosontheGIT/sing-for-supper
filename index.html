@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sing for Supper: your pet sings, a shelter pet eats</title>
+    <meta
+      name="description"
+      content="Record your cat or dog. They sing a duet with a shelter pet, and unlocking the song pays for that pet's care."
+    />
+    <meta name="theme-color" content="#ffc52e" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="brand" href="#sing">Sing for Supper</a>
+        <nav aria-label="Main">
+          <a href="#sing">Sing</a><a href="#choir">Choir Night</a><a href="#shelters">For shelters</a
+          ><a href="#how">How it works</a>
+        </nav>
+      </header>
+      <main>
+        <div class="studio" data-view="sing">
+          <div class="intro">
+            <h1 id="headline">Your pet sings. A&nbsp;shelter pet eats.</h1>
+            <p class="lede" id="lede">
+              Record a meow, a howl or a woof. We tune it into a duet with a shelter pet. Hear the first half
+              free, then unlock the rest with a gift that pays for their care.
+            </p>
+            <div class="steps">
+              <section class="step">
+                <h2>1. Your singer</h2>
+                <div class="row">
+                  <button class="btn" id="rec">Record your pet</button
+                  ><label class="btn line" tabindex="0" id="fileBtn"
+                    >Choose a video or sound<input type="file" id="file" accept="audio/*,video/*" hidden
+                  /></label>
+                </div>
+                <p class="note">Any sound they make on their own will do. Please don't startle them for a song.</p>
+                <p class="note">
+                  No pet nearby? Try <button class="btn line" data-sample="biscuit">Biscuit the cat</button>
+                  <button class="btn line" data-sample="pepper">Pepper the dog</button>
+                </p>
+                <p class="verdict" id="verdict" role="status" aria-live="polite">Getting Biscuit ready…</p>
+                <div class="photo">
+                  <canvas
+                    id="face"
+                    width="380"
+                    height="380"
+                    role="img"
+                    aria-label="Your pet's photo. Tap their mouth to place it."
+                  ></canvas>
+                  <div>
+                    <label class="btn dark" tabindex="0" id="photoBtn"
+                      >Add their photo<input type="file" id="photo" accept="image/*" hidden
+                    /></label>
+                    <p class="note" id="mouthHelp">Then tap their mouth in the picture.</p>
+                    <label class="field"
+                      >Mouth size<br /><input type="range" id="mouthSize" min="8" max="45" value="16"
+                    /></label>
+                    <label class="field"
+                      >Zoom<br /><input type="range" id="zoom" min="100" max="300" value="100"
+                    /></label>
+                  </div>
+                </div>
+                <label class="field"
+                  >Their name<input type="text" id="name" maxlength="24" autocomplete="off" value="Biscuit"
+                /></label>
+              </section>
+              <section class="step">
+                <h2>2. Who they sing for</h2>
+                <div class="pets" id="partners"></div>
+                <p class="note" id="partnerNote"></p>
+              </section>
+              <section class="step">
+                <h2>3. The song</h2>
+                <div class="songs" id="songs"></div>
+                <p class="note" id="songNote"></p>
+              </section>
+            </div>
+          </div>
+          <div class="show">
+            <canvas
+              id="stage"
+              width="1080"
+              height="1080"
+              role="img"
+              aria-label="Your pet and a shelter pet on stage"
+            ></canvas>
+            <div class="controls">
+              <button class="btn dark" id="play" disabled>Tuning up…</button
+              ><button class="btn" id="unlock" disabled>Unlock it all</button>
+            </div>
+            <div class="controls" id="shareRow" hidden>
+              <button class="btn line" id="video">Save the video</button
+              ><button class="btn line" id="link">Copy a share link</button>
+            </div>
+            <p class="note" id="showNote" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="page" data-view="choir" hidden>
+          <h1>Choir Night</h1>
+          <p class="lede">
+            One evening, one sponsor. Every new pet voice adds RM2 to the shelter's food bill, up to RM1,000.
+            Singing is free.
+          </p>
+          <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+          <p id="choirTotal"></p>
+          <div class="row">
+            <button class="btn" id="join">Add your pet's voice</button
+            ><a class="btn line" href="#sing">Change singer</a>
+          </div>
+          <p class="verdict" id="choirMsg" role="status" aria-live="polite">
+            Your singer from the first page joins the choir.
+          </p>
+          <ul class="voices" id="voices"></ul>
+          <section>
+            <h2>Keeping it fair</h2>
+            <p>
+              A sponsor pays only for real, new voices. The app checks that the sound is a cat or dog, that
+              this recording has not been used before, and that one device adds no more than three voices a
+              day.
+            </p>
+            <p>
+              These checks only decide what a sponsor pays. They never block someone from giving their own
+              money.
+            </p>
+            <p class="note">
+              The sponsor and the 100 voices already counted are examples for this demo. Your own voices are
+              added on this device.
+            </p>
+          </section>
+        </div>
+        <div class="page" data-view="shelters" hidden>
+          <h1>For shelters and rescuers</h1>
+          <p class="lede">Add a pet in about a minute. You need one photo and one short recording.</p>
+          <section>
+            <h2>Add a pet</h2>
+            <form id="addPet">
+              <label class="field">Name<input type="text" id="rName" maxlength="24" required /></label
+              ><label class="field"
+                >Cat or dog?<select id="rSpecies">
+                  <option value="cat">Cat</option>
+                  <option value="dog">Dog</option>
+                </select></label
+              >
+              <label class="field"
+                >Photo<br /><input type="file" id="rPhoto" accept="image/*" required /></label
+              ><label class="field"
+                >A video or sound of them<br /><input
+                  type="file"
+                  id="rSound"
+                  accept="audio/*,video/*"
+                  required
+              /></label>
+              <div class="photo" id="rFaceBox" hidden>
+                <canvas
+                  id="rFace"
+                  width="380"
+                  height="380"
+                  role="img"
+                  aria-label="Tap the pet's mouth to place it"
+                ></canvas>
+                <div>
+                  <p>Tap their mouth.</p>
+                  <label class="field"
+                    >Mouth size<br /><input type="range" id="rSize" min="8" max="45" value="16"
+                  /></label>
+                </div>
+              </div>
+              <button class="btn">Put them on stage</button>
+              <p class="verdict" id="rMsg" role="status" aria-live="polite" hidden></p>
+            </form>
+          </section>
+          <section>
+            <h2>Money raised</h2>
+            <div class="scroll"><table class="sum" id="ledger"></table></div>
+            <p class="note">
+              This is a demo ledger kept on this device. No real money moves. In a live version these rows
+              come from the payment provider, and payouts go to the rescuer's own account.
+            </p>
+            <button class="btn line" id="csv">Download as a spreadsheet</button>
+          </section>
+          <section>
+            <h2>Put it on a listing page</h2>
+            <p>One line adds a “Sing with me” button to any pet's page.</p>
+            <pre>&lt;script src="embed.js" data-pet="kopi" data-name="Kopi" async&gt;&lt;/script&gt;</pre>
+            <p><a href="listing-demo.html">See it on an example listing</a></p>
+          </section>
+        </div>
+        <div class="page" data-view="how" hidden>
+          <h1>How it works</h1>
+          <section>
+            <h2>Listening</h2>
+            <p>
+              A 3.3 MB model on your phone finds the moment that sounds like a cat or a dog. We tested it on
+              1,116 recordings from people it had never heard. At a setting that keeps 88% of pet recordings,
+              it mistook 10% of human voices for pets. The general model it is built on mistook 21%.
+            </p>
+          </section>
+          <section>
+            <h2>Tuning</h2>
+            <p>
+              A meow slides up and down, so speeding it up or slowing it down still sounds out of tune. We
+              follow the pitch of each vibration and rebuild the sound note by note. On unseen recordings,
+              the typical note landed within 4 cents of its target. A semitone is 100 cents.
+            </p>
+            <p>Most barks have no clear pitch. Those dogs bark the tune in rhythm instead.</p>
+          </section>
+          <section>
+            <h2>Money</h2>
+            <p>
+              Gifts go towards the pet you sang with. The days shown use what SPCA Kota Kinabalu asks sponsors
+              for: RM80 a month for a cat, RM120 for a dog. Small gifts lose less to fees when paid by
+              e-wallet, so that is chosen first.
+            </p>
+          </section>
+          <section>
+            <h2>Privacy</h2>
+            <p>
+              Recordings and photos stay on your device. A share link carries less than a second of your pet's
+              voice and a small photo inside the link itself. Anyone who has the link can see and hear them.
+            </p>
+          </section>
+          <section>
+            <h2>Credits</h2>
+            <p>
+              The shelter pets are made up for this demo. Their photos and voices are real and were shared
+              under open licences.
+            </p>
+            <div class="scroll"><table class="sum" id="credits"></table></div>
+            <p>
+              Listening model built on
+              <a href="https://github.com/tensorflow/models/tree/master/research/audioset/yamnet">YAMNet</a>
+              (Apache 2.0) and trained on openly licensed clips from
+              <a href="https://zenodo.org/records/4060432">FSD50K</a>.
+            </p>
+          </section>
+        </div>
+      </main>
+      <footer>
+        Demo entry for PetFinder.my AI Fur Good. Not run by PetFinder.my. Payments are simulated and no money
+        is taken.
+      </footer>
+    </div>
+    <dialog id="pay" aria-labelledby="payTitle">
+      <button class="x" data-close aria-label="Close">×</button>
+      <div id="payBody"></div>
+    </dialog>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

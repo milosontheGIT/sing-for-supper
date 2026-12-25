@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kopi: example listing</title>
+    <link rel="icon" href="icon.svg" />
+    <style>
+      body {
+        margin: 0;
+        background: #f3f6f7;
+        color: #20303a;
+        font:
+          17px/1.55 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 28px 20px 60px;
+      }
+      .top {
+        padding: 12px 20px;
+        background: #fff;
+        border-bottom: 1px solid #d5dee2;
+      }
+      .g {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 28px;
+        background: #fff;
+        border-radius: 14px;
+        padding: 22px;
+      }
+      img {
+        width: 100%;
+        border-radius: 10px;
+      }
+      h1 {
+        margin: 0;
+      }
+      td {
+        padding: 6px 24px 6px 0;
+      }
+      td:first-child {
+        color: #5b6d77;
+      }
+      a {
+        color: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      Example listing page. Kopi is a made-up pet. <a href="index.html">Back to Sing for Supper</a>
+    </div>
+    <main>
+      <div class="g">
+        <img src="img/kopi.jpg" alt="A black cat looking up with gold eyes" />
+        <div>
+          <h1>Kopi</h1>
+          <p>A quiet black cat who follows you from room to room.</p>
+          <table>
+            <tr>
+              <td>Age</td>
+              <td>4 years</td>
+            </tr>
+            <tr>
+              <td>Vaccinated</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td>Neutered</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td>Place</td>
+              <td>Petaling Jaya</td>
+            </tr>
+          </table>
+          <p>Can't adopt? Let your pet sing with Kopi and pay for a few suppers.</p>
+          <script src="embed.js" data-pet="kopi" data-name="Kopi"></script>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
