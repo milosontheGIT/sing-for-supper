@@ -141,6 +141,13 @@ const median = (a) => {
 
 /** Loudest separate moments of a recording, in seconds. */
 export function findEvents(x16, max = 4) {
+  const found = searchEvents(x16, max);
+  if (found.length) return found;
+  const padded = new Float32Array(Math.ceil(x16.length * 1.5)); // a howl that fills the clip needs some silence to stand out from
+  padded.set(x16);
+  return searchEvents(padded, max).map((e) => ({ ...e, end: Math.min(e.end, x16.length / 16000) }));
+}
+function searchEvents(x16, max) {
   const hop = 160,
     n = Math.floor(x16.length / hop),
     e = new Float32Array(n);
@@ -179,6 +186,9 @@ export function findEvents(x16, max = 4) {
   }
   return events;
 }
+
+const roughPitch = (p, loud) =>
+  median(p.f0.filter((f, i) => f > 0 && p.clarity[i] > 0.45 && p.rms[i] > loud * 0.35));
 
 /**
  * Turn one event into a playable voice.
@@ -227,6 +237,7 @@ export function makeVoice(x32, x16, ev) {
     seconds: pcm.length / 32000,
     clarity,
     hz: lead ? median(f) : 0,
+    rough: lead ? 0 : roughPitch(p, loud), // a bark has no steady pitch, only a rough one
     start: t0,
     end: t1,
   };
@@ -288,18 +299,24 @@ export function pitchMarks(v) {
   return marks;
 }
 
-/** Sing one note: overlap-add of pitch-synchronous grains, so pitch and length are set independently. */
-export function singNote(v, hz, seconds, { vibrato = 0 } = {}) {
+/**
+ * Sing one note: overlap-add of pitch-synchronous grains, so pitch and length are set independently.
+ * `natural` keeps that share of the animal's own rise and fall in the middle of the note, and all of it at the ends.
+ * Flattened completely, a meow no longer sounds like a cat: training/test_tuning.py measures it.
+ * `body` lets the size of the voice follow the note a little, as it does when an animal really calls higher.
+ */
+export function singNote(v, hz, seconds, { vibrato = 0, natural = 0.4, ends = 1, body = 0.5 } = {}) {
   const sr = 32000,
-    n = Math.round(seconds * sr),
-    out = new Float32Array(n),
-    win = new Float32Array(n),
     M = v.marks,
     x = v.pcm;
-  if (!M || M.length < 3) return out;
+  if (!M || M.length < 3) return new Float32Array(Math.round(seconds * sr));
   const L = M[M.length - 1].pos - M[0].pos,
-    att = Math.min(0.05 * sr, L * 0.2, n * 0.3),
-    rel = Math.min(0.06 * sr, L * 0.2, n * 0.3);
+    n = Math.round(Math.min(seconds, (L / sr) * 1.7 + 0.05) * sr), // stretched further than this, a meow turns into a buzz
+    out = new Float32Array(n),
+    win = new Float32Array(n),
+    att = Math.min(0.06 * sr, L * 0.25, n * 0.3),
+    rel = Math.min(0.09 * sr, L * 0.25, n * 0.3),
+    size = Math.max(0.7, Math.min(1.45, (hz / v.hz) ** body));
   const warp = (t) =>
     t < att ? t : t > n - rel ? L - (n - t) : att + ((t - att) * (L - att - rel)) / (n - att - rel);
   const level = M.map((m) => {
@@ -308,22 +325,28 @@ export function singNote(v, hz, seconds, { vibrato = 0 } = {}) {
     for (let i = -h; i < h; i++) s += (x[m.pos + i] || 0) ** 2;
     return Math.sqrt(s / (2 * h)) + 1e-4;
   });
-  const top = Math.max(...level);
+  const top = Math.max(...level),
+    mid = sr / v.hz;
   let t = 0,
-    k = 0;
+    k = 0,
+    bend = 0;
   while (t < n) {
     const want = M[0].pos + warp(t);
     while (k < M.length - 1 && Math.abs(M[k + 1].pos - want) <= Math.abs(M[k].pos - want)) k++;
-    const depth = vibrato * Math.min(1, Math.max(0, (t / sr - 0.18) / 0.2));
-    const T = sr / (hz * 2 ** ((depth * Math.sin((2 * Math.PI * 5.4 * t) / sr)) / 12));
     const m = M[k],
-      h = Math.min(m.period, T * 1.6),
-      g = Math.min(4, (top / level[k]) ** 0.6);
+      edge = Math.max(0, 1 - Math.min(t, n - t) / (0.2 * n)),
+      keep = natural + (ends - natural) * edge,
+      own = Math.max(-2.5, Math.min(2.5, 12 * Math.log2(mid / m.period) * keep));
+    bend += (own - bend) * 0.4;
+    const depth = vibrato * Math.min(1, Math.max(0, (t / sr - 0.2) / 0.25));
+    const T = sr / (hz * 2 ** ((bend + depth * Math.sin((2 * Math.PI * 5.4 * t) / sr)) / 12));
+    const h = Math.min(m.period / size, T * 1.6),
+      g = Math.min(2.5, (top / level[k]) ** 0.35);
     for (let i = Math.ceil(t - h); i <= t + h; i++) {
       if (i < 0 || i >= n) continue;
       const u = i - t,
         w = 0.5 + 0.5 * Math.cos((Math.PI * u) / h),
-        q = m.pos + u,
+        q = m.pos + u * size,
         a = Math.floor(q),
         fr = q - a;
       out[i] += g * w * ((x[a] || 0) * (1 - fr) + (x[a + 1] || 0) * fr);
@@ -333,9 +356,92 @@ export function singNote(v, hz, seconds, { vibrato = 0 } = {}) {
   }
   for (let i = 0; i < n; i++) {
     out[i] /= Math.max(0.6, win[i]);
-    const fade = Math.min(1, i / (0.008 * sr), (n - i) / (0.045 * sr));
-    out[i] *= fade;
+    out[i] *= Math.min(1, i / (0.01 * sr)) * Math.min(1, (n - i) / (0.07 * sr)) ** 1.5;
   }
+  return out;
+}
+
+function fft(re, im, inverse) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let b = n >> 1;
+    for (; j & b; b >>= 1) j ^= b;
+    j ^= b;
+    if (i < j) {
+      [re[i], re[j]] = [re[j], re[i]];
+      [im[i], im[j]] = [im[j], im[i]];
+    }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const h = len >> 1,
+      w = ((inverse ? 2 : -2) * Math.PI) / len;
+    for (let k = 0; k < h; k++) {
+      const c = Math.cos(w * k),
+        s = Math.sin(w * k);
+      for (let i = k; i < n; i += len) {
+        const a = re[i + h] * c - im[i + h] * s,
+          b = re[i + h] * s + im[i + h] * c;
+        re[i + h] = re[i] - a;
+        im[i + h] = im[i] - b;
+        re[i] += a;
+        im[i] += b;
+      }
+    }
+  }
+}
+
+/** Take out steady background hiss and hum, learned from the quietest tenth of the recording. */
+export function quieten(x) {
+  const N = 1024,
+    hop = 256,
+    F = Math.floor((x.length - N) / hop);
+  if (F < 24) return x;
+  const win = Float32Array.from({ length: N }, (_, i) =>
+    Math.sqrt(0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N)),
+  );
+  const energy = new Float32Array(F);
+  for (let f = 0; f < F; f++) for (let i = 0; i < N; i++) energy[f] += x[f * hop + i] ** 2;
+  const live = Array.from(energy.keys()).filter((f) => energy[f] > 1e-9); // digital silence teaches nothing
+  const quiet = live
+    .sort((a, b) => energy[a] - energy[b])
+    .slice(0, Math.max(4, Math.floor(live.length / 10)));
+  const mean = quiet.reduce((a, f) => a + energy[f], 0) / quiet.length;
+  if (mean > 0.03 * Math.max(...energy)) return x; // one long howl has no quiet part to learn from
+  const re = new Float32Array(N),
+    im = new Float32Array(N),
+    noise = new Float32Array(N / 2 + 1);
+  const load = (f) => {
+    for (let i = 0; i < N; i++) re[i] = x[f * hop + i] * win[i];
+    im.fill(0);
+    fft(re, im, false);
+  };
+  for (const f of quiet) {
+    load(f);
+    for (let k = 0; k <= N / 2; k++) noise[k] += (re[k] ** 2 + im[k] ** 2) / quiet.length;
+  }
+  const out = new Float32Array(x.length),
+    sum = new Float32Array(x.length),
+    gain = new Float32Array(N / 2 + 1).fill(1);
+  for (let f = 0; f < F; f++) {
+    load(f);
+    const want = gain.map((_, k) => Math.max(0.08, 1 - (2.5 * noise[k]) / (re[k] ** 2 + im[k] ** 2 + 1e-12)));
+    for (let k = 0; k <= N / 2; k++) {
+      const g = (want[Math.max(0, k - 1)] + want[k] + want[Math.min(N / 2, k + 1)]) / 3;
+      gain[k] = g > gain[k] ? 0.7 * g + 0.3 * gain[k] : 0.4 * g + 0.6 * gain[k];
+      re[k] *= gain[k];
+      im[k] *= gain[k];
+      if (k && k < N / 2) {
+        re[N - k] = re[k];
+        im[N - k] = -im[k];
+      }
+    }
+    fft(re, im, true);
+    for (let i = 0; i < N; i++) {
+      out[f * hop + i] += (re[i] / N) * win[i];
+      sum[f * hop + i] += win[i] ** 2;
+    }
+  }
+  for (let i = 0; i < x.length; i++) out[i] = sum[i] > 0.3 ? out[i] / sum[i] : x[i] * 0.2;
   return out;
 }
 
@@ -355,8 +461,18 @@ export function naiveNote(v, hz, seconds) {
 /** Everything a recording can give: voices ranked best first. */
 export function voicesFrom(x, sr) {
   const x32 = highpass(resample(x, sr, 32000), 32000),
-    x16 = resample(x32, 32000, 16000);
+    x16 = resample(x32, 32000, 16000),
+    clean = quieten(x32);
   return findEvents(x16)
-    .map((ev) => makeVoice(x32, x16, ev))
+    .map((ev) => makeVoice(clean, x16, ev))
     .sort((a, b) => b.score - a.score);
+}
+
+/** The best voice, carrying up to four good takes from the same recording, so the singer isn't one clip on repeat. */
+export function withTakes(voices) {
+  const v = voices[0];
+  if (!v) return null;
+  const like = (t) =>
+    t.role === v.role && t.score > v.score * 0.55 && (!v.hz || Math.abs(Math.log2(t.hz / v.hz)) < 0.6);
+  return { ...v, takes: voices.filter(like).slice(0, 4) };
 }
