@@ -4,6 +4,8 @@
 
 Record a meow, a howl or a woof. The app tunes it into a duet with a shelter pet. Half the song is free, and a gift unlocks the rest and pays for that pet's care. This is an entry for the PetFinder.my AI Fur Good contest. Payments are simulated.
 
+**Try it:** https://milosonthegit.github.io/sing-for-supper/
+
 ## Run it
 Node 20 or newer. There is nothing to install.
 
