@@ -1,4 +1,5 @@
 // Fetches the recorded backing for a song in the key the singers need. Real instruments, played by training/band.py.
+import { bytes, json, within } from './load.js';
 import { RATE } from './mix.js';
 const cache = new Map();
 let starts;
@@ -17,13 +18,10 @@ export function loadBand(song, key) {
   if (!cache.has(id)) {
     const job = (async () => {
       const at = (f) => new URL(`../band/${f}`, import.meta.url);
-      starts ||= fetch(at('starts.json')).then((r) => r.json());
-      const [bytes, start] = await Promise.all([
-        fetch(at(`${id}.mp3`)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('band')))),
-        starts.then((s) => s[id]),
-      ]);
+      starts ||= json(at('starts.json'));
+      const [file, start] = await Promise.all([bytes(at(`${id}.mp3`)), starts.then((s) => s[id])]);
       const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext,
-        buf = await new Offline(2, 1, RATE).decodeAudioData(bytes),
+        buf = await within(15000, 'The MP3 decoder', new Offline(2, 1, RATE).decodeAudioData(file)),
         left = buf.getChannelData(0),
         shift = firstNote(left, RATE) - Math.round(start * RATE);
       const cut = (x) => (shift > 0 && shift < RATE * 0.12 ? x.slice(shift) : Float32Array.from(x));

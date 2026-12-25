@@ -1,5 +1,6 @@
 // Runs the small MobileNet in plain JavaScript.
 // Convolution weights are int8 with one scale per output channel, so the whole model is a 3.2 MB download and needs no server.
+import { bytes, json } from './load.js';
 export class Net {
   constructor(meta, buffer) {
     this.classes = meta.classes;
@@ -24,10 +25,7 @@ export class Net {
     });
   }
   static async load(base = 'model/') {
-    const [meta, bin] = await Promise.all([
-      fetch(base + 'petgate.json').then((r) => r.json()),
-      fetch(base + 'petgate.bin').then((r) => r.arrayBuffer()),
-    ]);
+    const [meta, bin] = await Promise.all([json(base + 'petgate.json'), bytes(base + 'petgate.bin')]);
     return new Net(meta, bin);
   }
   /** patch: 96 x 64 log-mel. Returns class probabilities. Activations are stored height, width, channel. */
